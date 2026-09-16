@@ -27,8 +27,14 @@ src/
       proxyServer.ts        # fixed-port proxy (19191 by default)
       bridgeServer.ts       # workspace-local MCP bridge (port+1, port+2...)
 package.json              # contributes.languageModelTools + config/commands
-README.md                 # user-facing docs
+docs/README.md            # user-facing docs
+docs/ARCHITECTURE.md      # this file
+docs/release-rules.md     # release workflow rules
+CHANGELOG.md              # release history (root, packaged by vsce by default)
+AGENTS.md                 # agent-facing entry point
 ```
+
+Note: `README.md` lives under `docs/`, so packaging must pass `--readme-path docs/README.md` (both CI workflows do). `CHANGELOG.md` stays at the root.
 
 ## Tool Surface
 

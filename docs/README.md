@@ -164,6 +164,6 @@ npm run compile   # tsc -p ./ → dist/
 npm run watch     # incremental compile during development
 ```
 
-Press **F5** to launch an Extension Development Host. Copilot Agent can then invoke registered tools automatically based on context (see `.github/copilot-instructions.md`).
+Press **F5** to launch an Extension Development Host. Copilot Agent can then invoke registered tools automatically based on context (see `AGENTS.md`).
 
 The local MCP bridge starts automatically on activation unless `vscodeOperator.mcpBridge.enabled` is disabled.

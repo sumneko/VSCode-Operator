@@ -17,7 +17,7 @@ Use these rules when the user asks to release a version, update changelog, creat
 - `package-lock.json` -> top-level `version`
 - `package-lock.json` -> `packages[""] .version`
 
-3. Update changelog:
+3. Update changelog (`CHANGELOG.md` at repo root):
 - Add a new top section for the target version
 - Keep entries concise and bilingual (`中文 / English`)
 - Summarize user-visible behavior changes only
@@ -27,6 +27,7 @@ Use these rules when the user asks to release a version, update changelog, creat
 
 5. Validate build:
 - Run `npm run compile`
+- `README.md` lives under `docs/`, so packaging must pass `--readme-path docs/README.md` (both CI workflows already do this); `CHANGELOG.md` stays at the root and needs no flag
 
 6. Commit release changes:
 - Stage release-related files

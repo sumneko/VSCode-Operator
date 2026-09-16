@@ -36,6 +36,7 @@ jobs:
         shell: bash
         run: |
           npx @vscode/vsce package -o "${{ env.VSIX_NAME }}" \
+            --readme-path docs/README.md \
             --baseContentUrl "https://github.com/${{ github.repository }}/blob/${{ github.sha }}/" \
             --baseImagesUrl "https://github.com/${{ github.repository }}/raw/${{ github.sha }}/"
 
