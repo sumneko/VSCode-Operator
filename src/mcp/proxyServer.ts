@@ -76,6 +76,41 @@ export class McpProxyServer implements vscode.Disposable {
     return undefined;
   }
 
+  /** Workspace paths that can currently be routed to, sorted for stable output. */
+  private listWorkspaceCandidates(): string[] {
+    return [...this.bridges.keys()].sort((a, b) => a.localeCompare(b));
+  }
+
+  private formatWorkspaceCandidates(): string {
+    const candidates = this.listWorkspaceCandidates();
+    if (candidates.length === 0) {
+      return "<none>";
+    }
+    return candidates.map((value) => JSON.stringify(value)).join(", ");
+  }
+
+  /**
+   * Builds a routing error that lists every valid workspacePath, so a client
+   * that guessed wrong can correct itself without retrying many times.
+   */
+  private buildWorkspaceRoutingError(requested: string | null, reason: "unknown" | "missing"): Record<string, unknown> {
+    const candidates = this.listWorkspaceCandidates();
+    const available = this.formatWorkspaceCandidates();
+    const head = reason === "unknown"
+      ? `No bridge registered for workspace: ${requested}.`
+      : "Multiple workspaces are open, workspacePath is required.";
+
+    const guidance = candidates.length > 0
+      ? `Use one of: ${available}. Pass it in tool arguments (workspacePath), in the resource URI query, or in /mcp?workspacePath=/path/to/workspace (recommended for initialize).`
+      : "No VS Code window with a workspace has connected its bridge yet.";
+
+    return {
+      error: `${head} Available workspaces: ${available}. ${guidance}`,
+      requestedWorkspacePath: requested,
+      availableWorkspaces: candidates
+    };
+  }
+
   private extractWorkspacePathFromPayload(parsed: Record<string, unknown>, workspacePathFromUrl: string | null): string | null {
     const params = parsed.params as Record<string, unknown> | undefined;
     const args = params?.arguments as Record<string, unknown> | undefined;
@@ -317,7 +352,7 @@ export class McpProxyServer implements vscode.Disposable {
                 if (!bridge) {
                   this.appendLine(`[${requestId}] Route failed: workspace not registered ${workspacePath}`);
                   res.writeHead(404, { "Content-Type": "application/json" });
-                  res.end(JSON.stringify({ error: `No bridge registered for workspace: ${workspacePath}` }));
+                  res.end(JSON.stringify(this.buildWorkspaceRoutingError(workspacePath, "unknown")));
                   return;
                 }
                 this.appendLine(`[${requestId}] Route by workspace -> ${workspacePath}`);
@@ -341,9 +376,7 @@ export class McpProxyServer implements vscode.Disposable {
               } else {
                 this.appendLine(`[${requestId}] Route failed: multi-bridge requires workspacePath`);
                 res.writeHead(400, { "Content-Type": "application/json" });
-                res.end(JSON.stringify({
-                  error: "Multiple workspaces are open. Provide workspacePath in VS Code tool request arguments / resource URI query, or in /mcp?workspacePath=/path/to/workspace (recommended for initialize)."
-                }));
+                res.end(JSON.stringify(this.buildWorkspaceRoutingError(null, "missing")));
                 return;
               }
             }
