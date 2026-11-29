@@ -21,6 +21,7 @@ import {
   ReadProblemsTool
 } from "./features";
 import { LmToolsMcpBridgeServer } from "./mcp/bridgeServer";
+import { registerBridgeMcpServer } from "./mcp/copilotServer";
 import { McpProxyServer } from "./mcp/proxyServer";
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -62,6 +63,10 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     })
   );
+
+  // Expose the local MCP bridge to Copilot (and any other MCP consumer that
+  // reads `contributes.mcpServerDefinitionProviders`).
+  registerBridgeMcpServer(context);
 
   // Start proxy first (if port is occupied another instance is acting as proxy, that's OK),
   // then always start the bridge regardless of proxy outcome.

@@ -21,6 +21,12 @@
     "onStartupFinished"
   ],
   "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "vscodeOperator.mcpBridge",
+        "label": "VSCode Operator (MCP Bridge)"
+      }
+    ],
     "commands": [
       {
         "command": "vscodeOperator.mcpBridge.showStatus",
