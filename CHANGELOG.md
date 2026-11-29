@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- 新增 MCP provider 注册：本地桥接端点以 `McpHttpServerDefinition` 暴露给 Copilot harness 等消费方，无需手写 MCP 配置文件即可自动发现。 / Added MCP provider registration: the local bridge endpoint is exposed as an `McpHttpServerDefinition` to the Copilot harness and other consumers, so it is discovered automatically without a hand-written MCP config file.
+- 路由失败时返回全部可用 `workspacePath` 候选并附带 `availableWorkspaces` 数组，减少客户端反复试错。 / Routing failures now list every valid `workspacePath` and include an `availableWorkspaces` array, reducing client retries.
+
 ## 1.2.12
 
 - 修复诊断路径过滤：裸目录名递归匹配，`**` 支持零层目录，并增加 `filterMatchedAnyFile` 区分过滤后为空与没有诊断。 / Fixed diagnostic path filtering: bare directories now recurse, `**` supports zero directory levels, and `filterMatchedAnyFile` distinguishes an empty filtered result from no matching diagnostic file.
